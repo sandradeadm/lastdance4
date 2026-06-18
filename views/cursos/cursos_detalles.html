@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle del Curso</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link href="/css/output.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 text-slate-800">
+
+  <div class="max-w-5xl mx-auto p-6 space-y-6">
+    <div id="cursoError" class="hidden mb-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+      No se pudo cargar el curso.
+    </div>
+
+    <div id="cursoSkeleton" class="animate-pulse space-y-6">
+      <div class="bg-white shadow rounded-xl p-6 space-y-3">
+        <div class="h-6 w-1/3 rounded bg-gray-200"></div>
+        <div class="h-4 w-1/4 rounded bg-gray-200"></div>
+        <div class="pt-2 space-y-2">
+          <div class="h-4 w-1/5 rounded bg-gray-200"></div>
+          <div class="h-5 w-1/4 rounded bg-gray-200"></div>
+          <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+        </div>
+      </div>
+      <div class="space-y-3">
+        <div class="h-5 w-32 rounded bg-gray-200"></div>
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="h-24 rounded-lg bg-gray-200"></div>
+          <div class="h-24 rounded-lg bg-gray-200"></div>
+          <div class="h-24 rounded-lg bg-gray-200"></div>
+          <div class="h-24 rounded-lg bg-gray-200"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cursoContenido" class="hidden space-y-6">
+      <div class="bg-white shadow rounded-xl p-6">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold" id="cursoTitulo"></h1>
+            <p class="text-gray-500 mt-1" id="anioLectivo"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnEditarCurso" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm">Actualizar curso</button>
+            <button id="btnEliminarCurso" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg text-sm">Eliminar curso</button>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <p class="font-semibold text-gray-700">Plan de estudio</p>
+          <p id="nombrePlan" class="text-lg"></p>
+          <p id="descripcionPlan" class="text-gray-600 text-sm"></p>
+        </div>
+      </div>
+
+      <section class="bg-white shadow rounded-xl p-6">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold">Alumnos del curso</h2>
+            <p id="alumnosResumen" class="text-sm text-gray-500">Listado de alumnos asociados al curso seleccionado.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="alumnosCount" class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-600">0 alumnos</span>
+            <button id="btnCambiarCurso" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg text-sm font-medium transition">
+              ⇄ Cambiar de curso
+            </button>
+            <button id="btnAsignarAlumnos" class="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg text-sm">
+              Asignar alumnos
+            </button>
+          </div>
+        </div>
+
+        <p id="alumnosEstado" class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">Cargando alumnos...</p>
+
+        <div id="alumnosTablaWrapper" class="mt-4 hidden overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200">
+            <thead class="bg-slate-50">
+              <tr class="text-left text-sm font-semibold text-slate-600">
+                <th class="px-4 py-3">Legajo</th>
+                <th class="px-4 py-3">Nombre</th>
+                <th class="px-4 py-3">Apellido</th>
+                <th class="px-4 py-3">DNI</th>
+              </tr>
+            </thead>
+            <tbody id="alumnosBody" class="bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <h2 class="text-xl font-semibold">Materias</h2>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex items-center gap-2">
+              <label for="ordenMaterias" class="text-sm text-gray-600">Ordenar por</label>
+              <select id="ordenMaterias" class="border rounded-md px-2 py-1 text-sm">
+                <option value="nombre">Alfabético</option>
+                <option value="profesor">Profesor</option>
+              </select>
+            </div>
+            <button id="btnAgregarMateria" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm">Agregar materia</button>
+          </div>
+        </div>
+
+        <p id="materiasEmpty" class="text-gray-500 hidden">Este curso todavía no tiene materias asignadas.</p>
+        <div id="listaMaterias" class="grid md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal editar curso -->
+  <div id="modalCurso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
+      <h3 class="text-lg font-semibold mb-4">Actualizar curso</h3>
+      <form id="formCursoEditar" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm text-gray-600">Año</label>
+            <select id="cursoAnio" class="w-full border rounded-md px-3 py-2">
+              <option value="1°">1°</option>
+              <option value="2°">2°</option>
+              <option value="3°">3°</option>
+              <option value="4°">4°</option>
+              <option value="5°">5°</option>
+              <option value="6°">6°</option>
+              <option value="7°">7°</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm text-gray-600">División</label>
+            <select id="cursoDivision" class="w-full border rounded-md px-3 py-2">
+              <option value="1°">1°</option>
+              <option value="2°">2°</option>
+              <option value="3°">3°</option>
+              <option value="4°">4°</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm text-gray-600">Año lectivo</label>
+            <input id="cursoAnioLectivo" type="number" class="w-full border rounded-md px-3 py-2" required>
+          </div>
+          <div>
+            <label class="text-sm text-gray-600">Plan</label>
+            <select id="cursoPlan" class="w-full border rounded-md px-3 py-2"></select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCancelarCurso" class="px-3 py-2 rounded-md border">Cancelar</button>
+          <button type="submit" class="px-3 py-2 rounded-md bg-blue-600 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal editar materia -->
+  <div id="modalMateria" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-lg">
+      <h3 id="tituloModalMateria" class="text-lg font-semibold mb-4">Actualizar materia</h3>
+      <form id="formMateriaEditar" class="space-y-4">
+        <input type="hidden" id="materiaId">
+        <div>
+          <label class="text-sm text-gray-600">Nombre</label>
+          <input id="materiaNombre" type="text" class="w-full border rounded-md px-3 py-2" required>
+        </div>
+        <div>
+          <div class="flex items-center justify-between">
+            <label class="text-sm text-gray-600">Profesores</label>
+            <span class="text-xs text-gray-400">Máximo 2</span>
+          </div>
+          <p id="materiaProfesoresEstado" class="mt-1 text-xs text-slate-500">Consultando profesores disponibles...</p>
+          <div class="mt-3 space-y-3">
+            <div class="space-y-2 rounded-lg border border-slate-200 p-3">
+              <label for="materiaProfesor1" class="text-sm text-gray-600">Profesor 1</label>
+              <select id="materiaProfesor1" class="w-full border rounded-md px-3 py-2"></select>
+              <label for="materiaRol1" class="text-sm text-gray-600">Rol</label>
+              <select id="materiaRol1" class="w-full border rounded-md px-3 py-2">
+                <option value="Titular">Titular</option>
+                <option value="Suplente">Suplente</option>
+                <option value="Auxiliar">Auxiliar</option>
+              </select>
+            </div>
+            <button type="button" id="btnAgregarSegundoProfesor"
+              class="inline-flex items-center justify-center rounded-md border border-blue-200 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-50">
+              Agregar segundo profesor
+            </button>
+            <div id="bloqueProfesor2" class="hidden space-y-2 rounded-lg border border-slate-200 p-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="materiaProfesor2" class="text-sm text-gray-600">Profesor 2</label>
+                <button type="button" id="btnQuitarSegundoProfesor"
+                  class="text-xs font-medium text-red-600 hover:text-red-700">Quitar</button>
+              </div>
+              <select id="materiaProfesor2" class="w-full border rounded-md px-3 py-2"></select>
+              <label for="materiaRol2" class="text-sm text-gray-600">Rol</label>
+              <select id="materiaRol2" class="w-full border rounded-md px-3 py-2">
+                <option value="Titular">Titular</option>
+                <option value="Suplente">Suplente</option>
+                <option value="Auxiliar">Auxiliar</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCancelarMateria" class="px-3 py-2 rounded-md border">Cancelar</button>
+          <button type="submit" class="px-3 py-2 rounded-md bg-blue-600 text-white">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal asignar alumnos -->
+  <div id="modalAsignarAlumnos" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-2xl rounded-xl bg-white shadow-lg flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-6 border-b flex-shrink-0">
+        <h3 class="text-lg font-semibold">Asignar alumnos al curso</h3>
+        <button id="btnCerrarAsignarAlumnos" class="text-gray-400 hover:text-gray-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <div class="flex border-b px-6 flex-shrink-0">
+        <button id="tabManual" class="px-4 py-3 text-sm font-medium border-b-2 border-blue-600 text-blue-600 -mb-px" data-tab="manual">Manual</button>
+        <button id="tabMasiva" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 -mb-px" data-tab="masiva">Masiva</button>
+      </div>
+
+      <div id="panelManual" class="p-6 flex flex-col gap-4 overflow-y-auto">
+        <p class="text-sm text-gray-600">Buscá un alumno por nombre, apellido, DNI o legajo. Solo se muestran alumnos sin curso asignado.</p>
+        <div class="flex gap-2">
+          <input id="inputBuscarAlumno" type="text" placeholder="Nombre, apellido, DNI o legajo..." class="flex-1 border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+          <button id="btnBuscarAlumno" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">Buscar</button>
+        </div>
+        <div id="resultadosBusqueda" class="space-y-2"></div>
+        <div id="feedbackManual" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+      </div>
+
+      <div id="panelMasiva" class="hidden p-6 flex flex-col gap-4 overflow-y-auto">
+        <p class="text-sm text-gray-600">Seleccioná los alumnos que querés asignar a este curso. Solo se muestran alumnos sin curso asignado.</p>
+        <div class="flex items-center justify-between">
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+            <input id="checkTodos" type="checkbox" class="w-4 h-4 cursor-pointer">
+            Seleccionar todos
+          </label>
+          <span id="countSeleccionados" class="text-sm text-gray-500">0 seleccionados</span>
+        </div>
+        <div id="estadoMasiva" class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">Cargando alumnos...</div>
+        <div id="listaMasivaWrapper" class="hidden overflow-y-auto max-h-64 border rounded-lg divide-y"></div>
+        <div id="feedbackMasiva" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+        <div class="flex justify-end pt-2 flex-shrink-0">
+          <button id="btnAsignarMasivo" disabled class="bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2 rounded-md text-sm font-medium transition">
+            Asignar seleccionados (0)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal cambiar alumno de curso -->
+  <div id="modalCambiarCurso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-xl flex flex-col" style="max-height:90vh;">
+      <div class="flex items-start justify-between p-6 border-b flex-shrink-0">
+        <div>
+          <h3 class="text-xl font-bold text-gray-900">Cambiar alumno de curso</h3>
+          <p id="subtituloCambiarCurso" class="text-sm text-amber-600 font-medium mt-0.5"></p>
+        </div>
+        <button id="btnCerrarCambiarCurso" class="text-gray-300 hover:text-gray-500 transition rounded-lg p-1 hover:bg-gray-100 flex-shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 flex flex-col gap-5 overflow-y-auto">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-gray-700">Alumno a mover <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <select id="selectAlumnoCambio" class="w-full appearance-none border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:bg-white transition">
+              <option value="">Seleccione un alumno</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-medium text-gray-700">Curso destino <span class="text-red-500">*</span></label>
+          <div class="relative">
+            <select id="selectCursoDestino" class="w-full appearance-none border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-amber-300 focus:bg-white transition">
+              <option value="">Cargando cursos...</option>
+            </select>
+            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+          </div>
+          <p id="estadoCursosDestino" class="text-xs text-gray-400 mt-0.5"></p>
+        </div>
+
+        <div class="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+          </svg>
+          <p class="text-sm text-amber-700">El alumno será desvinculado del curso actual y asignado al curso seleccionado.</p>
+        </div>
+
+        <div id="feedbackCambiarCurso" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
+
+        <div class="flex items-center justify-end gap-3 pt-1">
+          <button type="button" id="btnCancelarCambiarCurso" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
+            Cancelar
+          </button>
+          <button type="button" id="btnConfirmarCambiarCurso" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M8 5a1 1 0 100 2h5.586l-1.293 1.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L13.586 5H8zM12 15a1 1 0 100-2H6.414l1.293-1.293a1 1 0 10-1.414-1.414l-3 3a1 1 0 000 1.414l3 3a1 1 0 001.414-1.414L6.414 15H12z"/>
+            </svg>
+            Confirmar cambio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/services/api.js"></script>
+  <script src="/assets/js/controllers/curso/cursos_detalle.js"></script>
+  <script src="/assets/js/confirmacion-masiva.js"></script>
+</body>
+</html>

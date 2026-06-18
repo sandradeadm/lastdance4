@@ -1,0 +1,569 @@
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Cursos</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/modal1.css">
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/btn.css">
+    <link href="/css/output.css" rel="stylesheet">
+</head>
+<body>
+
+    <div id="svg-sprite" style="display:none"></div>
+
+    <div class="min-h-screen bg-gray-50">
+        <div class="space-y-6">
+
+            <!-- Header -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Gestión de Cursos</h1>
+                <p class="text-gray-600">Creación de cursos, asignación de alumnos y gestión de cupos disponibles.</p>
+            </div>
+
+            <!-- Cards acciones — 3 centradas -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+
+                <!-- Crear Curso -->
+                <div class="rounded-lg border bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="p-8 text-center">
+                        <button id="btnAbrirCrearCurso" class="w-full group">
+                            <svg class="superDuperIcono rojo mx-auto mb-3 group-hover:scale-110 transition-transform"><use xlink:href="#plus"></use></svg>
+                            <h3 class="font-semibold text-gray-900 mb-2 text-base">Crear Curso</h3>
+                            <p class="text-sm text-gray-600">Nuevo curso vinculado a plan de estudios</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ver curso específico -->
+                <div class="rounded-lg border bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="p-8 text-center">
+                        <button id="btnAbrirBuscadorCurso" class="w-full group">
+                            <svg class="superDuperIcono rojo mx-auto mb-3 group-hover:scale-110 transition-transform"><use xlink:href="#search"></use></svg>
+                            <h3 class="font-semibold text-gray-900 mb-2 text-base">Ver curso específico</h3>
+                            <p class="text-sm text-gray-600">Listar alumnos de un curso</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Asignar Alumnos -->
+                <div class="rounded-lg border bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer">
+                    <div class="p-8 text-center">
+                        <button id="btnAbrirAsignarAlumnos" class="w-full group">
+                            <svg class="superDuperIcono rojo mx-auto mb-3 group-hover:scale-110 transition-transform"><use xlink:href="#users-outline"></use></svg>
+                            <h3 class="font-semibold text-gray-900 mb-2 text-base">Asignar Alumnos</h3>
+                            <p class="text-sm text-gray-600">Vincular estudiantes según cupos</p>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Estadísticas rápidas ── -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <!-- Total de cursos -->
+                <div class="rounded-lg border bg-white shadow-sm p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Total de Cursos</p>
+                        <p id="statTotalCursos" class="text-3xl font-bold text-blue-600">
+                            <span class="inline-block w-8 h-7 bg-gray-200 rounded animate-pulse"></span>
+                        </p>
+                        <p class="text-xs text-gray-400 mt-0.5">registrados este año</p>
+                    </div>
+                </div>
+
+                <!-- Alumnos asignados -->
+                <div class="rounded-lg border bg-white shadow-sm p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Alumnos Asignados</p>
+                        <p id="statAlumnosAsignados" class="text-3xl font-bold text-emerald-600">
+                            <span class="inline-block w-8 h-7 bg-gray-200 rounded animate-pulse"></span>
+                        </p>
+                        <p class="text-xs text-gray-400 mt-0.5">con curso asignado</p>
+                    </div>
+                </div>
+
+                <!-- Promedio alumnos por curso -->
+                <div class="rounded-lg border bg-white shadow-sm p-6 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-full bg-violet-100 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-violet-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 font-medium">Promedio por Curso</p>
+                        <p id="statPromedioCurso" class="text-3xl font-bold text-violet-600">
+                            <span class="inline-block w-8 h-7 bg-gray-200 rounded animate-pulse"></span>
+                        </p>
+                        <p class="text-xs text-gray-400 mt-0.5">alumnos por curso</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ── Distribución por año ── -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <h2 class="text-base font-semibold text-gray-800 mb-4">Distribución de cursos por año</h2>
+                <div id="distribucionAnios" class="flex flex-wrap gap-3">
+                    <div class="flex gap-3 w-full">
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                        <div class="h-10 flex-1 bg-gray-100 rounded-lg animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Modal detalle de curso                                  -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalDetalleCurso" class="modal">
+        <div class="modal-content">
+            <div class="container-inscripcion">
+                <span class="close-btn" onclick="cerrarModalPorId('modalDetalleCurso')">&times;</span>
+                <h2>Detalle del curso</h2>
+                <div id="cursoError" class="hidden mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">No se pudo cargar el curso.</div>
+                <div id="cursoSkeleton" class="animate-pulse space-y-6">
+                    <div class="bg-white shadow rounded-xl p-6 space-y-3">
+                        <div class="h-6 w-1/3 rounded bg-gray-200"></div>
+                        <div class="h-4 w-1/4 rounded bg-gray-200"></div>
+                        <div class="pt-2 space-y-2">
+                            <div class="h-4 w-1/5 rounded bg-gray-200"></div>
+                            <div class="h-5 w-1/4 rounded bg-gray-200"></div>
+                            <div class="h-4 w-2/3 rounded bg-gray-200"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="h-5 w-32 rounded bg-gray-200"></div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="h-24 rounded-lg bg-gray-200"></div>
+                            <div class="h-24 rounded-lg bg-gray-200"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="cursoContenido" class="hidden">
+                    <div class="max-w-5xl mx-auto p-6 space-y-6">
+                        <div class="bg-white shadow rounded-xl p-6">
+                            <h1 class="text-2xl font-bold" id="cursoTitulo"></h1>
+                            <p class="text-gray-500 mt-1" id="anioLectivo"></p>
+                            <div class="mt-4">
+                                <p class="font-semibold text-gray-700">Plan de estudio</p>
+                                <p id="nombrePlan" class="text-lg"></p>
+                                <p id="descripcionPlan" class="text-gray-600 text-sm"></p>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                                <h2 class="text-xl font-semibold">Materias</h2>
+                                <div class="flex items-center gap-2">
+                                    <label for="ordenMaterias" class="text-sm text-gray-600">Ordenar por</label>
+                                    <select id="ordenMaterias" class="border rounded-md px-2 py-1 text-sm">
+                                        <option value="nombre">Alfabético</option>
+                                        <option value="profesor">Profesor</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p id="materiasEmpty" class="text-gray-500 hidden">Este curso todavía no tiene materias asignadas.</p>
+                            <div id="listaMaterias" class="grid md:grid-cols-2 gap-4"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Modal crear curso                                       -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalCrearCurso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-xl flex flex-col">
+            <div class="flex items-start justify-between p-6 border-b">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">Crear curso</h3>
+                    <p class="text-sm text-gray-500 mt-0.5">Completá los datos para registrar un nuevo curso</p>
+                </div>
+                <button id="btnCerrarCrearCurso" class="text-gray-300 hover:text-gray-500 transition rounded-lg p-1 hover:bg-gray-100 flex-shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="formCurso" class="p-6 flex flex-col gap-5">
+                <input type="hidden" name="id_curso" />
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-medium text-gray-700">Año <span class="text-red-500 ml-0.5">*</span></label>
+                        <div class="relative">
+                            <select name="anio" id="selectAnio" required class="w-full appearance-none border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                <option value="">Seleccione año</option>
+                                <option value="1°">1°</option>
+                                <option value="2°">2°</option>
+                                <option value="3°">3°</option>
+                                <option value="4°">4°</option>
+                                <option value="5°">5°</option>
+                                <option value="6°">6°</option>
+                                <option value="7°">7°</option>
+                            </select>
+                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-sm font-medium text-gray-700">División <span class="text-red-500 ml-0.5">*</span></label>
+                        <div class="relative">
+                            <select name="division" id="selectDivision" required class="w-full appearance-none border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                                <option value="">Seleccione división</option>
+                                <option value="1°">1°</option>
+                                <option value="2°">2°</option>
+                                <option value="3°">3°</option>
+                                <option value="4°">4°</option>
+                            </select>
+                            <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-medium text-gray-700">Año lectivo <span class="text-red-500 ml-0.5">*</span></label>
+                    <div class="relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        <input type="number" name="anio_lectivo" placeholder="Ej: 2026" required class="w-full border border-gray-200 rounded-xl pl-9 pr-4 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-sm font-medium text-gray-700">Plan de estudio <span class="text-red-500 ml-0.5">*</span></label>
+                    <div class="relative">
+                        <select name="id_plan" id="selectPlanes" required class="w-full appearance-none border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-300">
+                            <option value="">Seleccione un plan</option>
+                        </select>
+                        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    </div>
+                    <p id="infoPlanAnio" class="hidden text-xs text-gray-400 mt-1.5"></p>
+                </div>
+                <div id="feedbackCrearCurso" class="hidden rounded-xl px-4 py-3 text-sm border"></div>
+                <div class="flex items-center justify-end gap-3 pt-1">
+                    <button type="button" id="btnCancelarCrearCurso" class="px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">Cancelar</button>
+                    <button type="submit" id="btnSubmitCrearCurso" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                        </svg>
+                        Crear Curso
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Modal buscador de cursos                               -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalBuscadorCurso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4">
+        <div class="w-full max-w-2xl rounded-2xl bg-white shadow-xl flex flex-col" style="max-height:85vh;">
+            <div class="p-6 border-b flex-shrink-0">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900">Buscar curso</h3>
+                        <p class="text-sm text-gray-500 mt-0.5">Filtrá por año, división, plan o año lectivo</p>
+                    </div>
+                    <button id="btnCerrarBuscadorCurso" class="text-gray-300 hover:text-gray-500 transition rounded-lg p-1 hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-4 relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input id="inputBuscarCursoEspecifico" type="text" placeholder="Ej: 2°, División 1°, Básico, 2026..." class="w-full pl-9 pr-10 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-gray-50">
+                    <button id="btnLimpiarBusquedaCurso" class="hidden absolute right-3 top-1/2 text-gray-400 hover:text-gray-600 transition" style="transform:translateY(-50%)">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-blue-100 hover:text-blue-700 transition" data-anio="">Todos</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 hover:text-blue-700 transition" data-anio="1°">1° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-violet-50 text-violet-600 hover:bg-violet-100 hover:text-violet-700 transition" data-anio="2°">2° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 transition" data-anio="3°">3° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-600 hover:bg-amber-100 hover:text-amber-700 transition" data-anio="4°">4° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 hover:text-rose-700 transition" data-anio="5°">5° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-cyan-50 text-cyan-600 hover:bg-cyan-100 hover:text-cyan-700 transition" data-anio="6°">6° Año</button>
+                    <button class="chip-anio px-3 py-1 rounded-full text-xs font-medium bg-orange-50 text-orange-600 hover:bg-orange-100 hover:text-orange-700 transition" data-anio="7°">7° Año</button>
+                </div>
+            </div>
+            <div class="px-6 pt-4 pb-2 flex-shrink-0">
+                <p id="contadorResultadosBuscador" class="text-xs text-gray-400"></p>
+            </div>
+            <div class="px-6 pb-6 overflow-y-auto flex-1">
+                <div id="estadoBuscadorCurso" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-10 text-sm text-slate-500 text-center">Cargando cursos...</div>
+                <div id="resultadosBuscadorCurso" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PASO 1 — Seleccionar curso para asignar alumnos        -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalSeleccionarCurso" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4">
+        <div class="w-full max-w-2xl rounded-2xl bg-white shadow-xl flex flex-col" style="max-height:85vh;">
+            <div class="p-6 border-b flex-shrink-0">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold">1</span>
+                            <span class="text-xs font-medium text-gray-400 uppercase tracking-wide">Paso 1 de 2</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900">Seleccioná el curso destino</h3>
+                        <p class="text-sm text-gray-500 mt-0.5">¿A qué curso querés asignar alumnos?</p>
+                    </div>
+                    <button id="btnCerrarSeleccionarCurso" class="text-gray-300 hover:text-gray-500 transition rounded-lg p-1 hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="mt-4 relative">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 h-4 w-4 text-gray-400" style="transform:translateY(-50%)" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input id="inputFiltrarCurso" type="text" placeholder="Filtrar por año, división o año lectivo..." class="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-300 bg-gray-50">
+                </div>
+            </div>
+            <div class="p-6 overflow-y-auto flex-1">
+                <div id="estadoCursosList" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-10 text-sm text-slate-500 text-center">Cargando cursos...</div>
+                <p id="contadorCursosFiltrados" class="hidden text-xs text-gray-400 mb-3"></p>
+                <div id="listaCursosAsignar" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- PASO 2 — Asignar alumnos (Manual + Masiva)             -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalAsignarAlumnosGeneral" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-50 p-4">
+        <div class="w-full max-w-2xl rounded-xl bg-white shadow-lg flex flex-col" style="max-height:90vh;">
+            <div class="flex items-center justify-between p-6 border-b flex-shrink-0">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-900">Asignar alumnos al curso</h3>
+                    <p id="subtituloCursoAsignar" class="text-sm text-blue-600 font-medium mt-0.5"></p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button id="btnVolverSeleccionCurso" class="text-sm text-gray-500 hover:text-gray-700 border rounded-md px-3 py-1.5 hover:bg-gray-50 transition">← Cambiar curso</button>
+                    <button id="btnCerrarAsignarGeneral" class="text-gray-300 hover:text-gray-500 transition rounded-lg p-1 hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="flex border-b px-6 flex-shrink-0">
+                <button id="tabManualG" class="px-4 py-3 text-sm font-medium border-b-2 border-blue-600 text-blue-600 -mb-px">Manual</button>
+                <button id="tabMasivaG" class="px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 -mb-px">Masiva</button>
+            </div>
+            <div id="panelManualG" class="p-6 flex flex-col gap-4 overflow-y-auto">
+                <p class="text-sm text-gray-600">Buscá un alumno por nombre, apellido, DNI o legajo. Solo se muestran alumnos sin curso asignado.</p>
+                <div class="flex gap-2">
+                    <input id="inputBuscarAlumnoG" type="text" placeholder="Nombre, apellido, DNI o legajo..." class="flex-1 border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-300">
+                    <button id="btnBuscarAlumnoG" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition">Buscar</button>
+                </div>
+                <div id="resultadosBusquedaG" class="space-y-2"></div>
+                <div id="feedbackManualG" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+            </div>
+            <div id="panelMasivaG" class="hidden p-6 flex flex-col gap-4 overflow-y-auto">
+                <p class="text-sm text-gray-600">Seleccioná los alumnos que querés asignar. Solo se muestran alumnos sin curso asignado.</p>
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
+                        <input id="checkTodosG" type="checkbox" class="w-4 h-4 cursor-pointer"> Seleccionar todos
+                    </label>
+                    <span id="countSeleccionadosG" class="text-sm text-gray-500">0 seleccionados</span>
+                </div>
+                <div id="estadoMasivaG" class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">Cargando alumnos...</div>
+                <div id="listaMasivaWrapperG" class="hidden overflow-y-auto border rounded-lg divide-y" style="max-height:16rem;"></div>
+                <div id="feedbackMasivaG" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+                <div class="flex justify-end pt-2 flex-shrink-0">
+                    <button id="btnAsignarMasivoG" disabled class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition" style="opacity:0.5;cursor:not-allowed;">
+                        Asignar seleccionados (0)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- Modal confirmación asignación masiva                   -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div id="modalConfirmacionMasiva" class="fixed inset-0 hidden items-center justify-center bg-black bg-opacity-60 p-4" style="z-index: 9999;">
+        <div class="w-full max-w-md rounded-2xl bg-white shadow-xl flex flex-col" style="max-height:85vh;">
+
+            <!-- Header -->
+            <div class="p-6 border-b flex-shrink-0">
+                <div class="flex items-center gap-3 mb-1">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900">Confirmar asignación</h3>
+                        <p class="text-sm text-gray-500">¿Estás seguro de que querés realizar esta acción?</p>
+                    </div>
+                </div>
+                <!-- Curso destino -->
+                <div class="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
+                    <p class="text-xs font-semibold text-blue-500 uppercase tracking-wide mb-0.5">Curso destino</p>
+                    <p id="confirmCursoDestino" class="text-sm font-bold text-blue-800"></p>
+                </div>
+            </div>
+
+            <!-- Lista de alumnos -->
+            <div class="flex flex-col flex-1 overflow-hidden">
+                <div class="px-6 pt-4 pb-2 flex-shrink-0 flex items-center justify-between">
+                    <p class="text-sm font-semibold text-gray-700">Alumnos a asignar</p>
+                    <span id="confirmCantidadAlumnos" class="text-xs font-medium text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full"></span>
+                </div>
+                <div id="confirmListaAlumnos" class="overflow-y-auto flex-1 border-y divide-y mx-0" style="max-height:280px;">
+                    <!-- Se rellena dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Feedback y botones -->
+            <div class="p-6 flex flex-col gap-3 flex-shrink-0">
+                <div id="feedbackConfirmacion" class="hidden rounded-lg px-4 py-3 text-sm border"></div>
+                <div class="flex items-center gap-3">
+                    <button id="btnCancelarConfirmacion"
+                        class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
+                        Cancelar
+                    </button>
+                    <button id="btnConfirmarAsignacion"
+                        class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-sm font-semibold transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                        </svg>
+                        Sí, asignar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/services/api.js"></script>
+    <script src="/assets/js/busquedamodal.js"></script>
+    <script src="/assets/js/controllers/curso/cursos_general.js"></script>
+    <script src="/assets/js/modal.js"></script>
+    <script src="/assets/js/js/pageAccess.js"></script>
+    <script src="/assets/js/ui.js"></script>
+    <script src="/assets/js/js/log.js"></script>
+<script src="/assets/js/confirmacion-masiva.js"></script>
+    <!-- ── Stats + distribución por año ── -->
+    <script>
+      const PALETA_ANIO = {
+        "1°": { bg: "bg-blue-50",    border: "border-blue-200",    text: "text-blue-700",    bar: "bg-blue-400"    },
+        "2°": { bg: "bg-violet-50",  border: "border-violet-200",  text: "text-violet-700",  bar: "bg-violet-400"  },
+        "3°": { bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", bar: "bg-emerald-400" },
+        "4°": { bg: "bg-amber-50",   border: "border-amber-200",   text: "text-amber-700",   bar: "bg-amber-400"   },
+        "5°": { bg: "bg-rose-50",    border: "border-rose-200",    text: "text-rose-700",    bar: "bg-rose-400"    },
+        "6°": { bg: "bg-cyan-50",    border: "border-cyan-200",    text: "text-cyan-700",    bar: "bg-cyan-400"    },
+        "7°": { bg: "bg-orange-50",  border: "border-orange-200",  text: "text-orange-700",  bar: "bg-orange-400"  },
+      };
+
+      async function cargarStatsCursos() {
+        try {
+          const res  = await fetchWithAuth('/api/cursos');
+          const data = await res.json();
+          const cursos = Array.isArray(data) ? data : (data.rows || []);
+          const totalCursos = cursos.length;
+
+          let alumnosAsignados = '-';
+          let promedio = '-';
+          try {
+            const resStats = await fetchWithAuth('/api/alumnos/stats');
+            const stats = await resStats.json();
+            alumnosAsignados = stats.total - stats.sinCurso;
+            promedio = totalCursos > 0 ? Math.round(alumnosAsignados / totalCursos) : 0;
+          } catch {}
+
+          document.getElementById('statTotalCursos').textContent       = totalCursos;
+          document.getElementById('statAlumnosAsignados').textContent  = alumnosAsignados;
+          document.getElementById('statPromedioCurso').textContent     = promedio;
+
+          const distribucion = {};
+          cursos.forEach(c => { distribucion[c.anio] = (distribucion[c.anio] || 0) + 1; });
+
+          const max = Math.max(...Object.values(distribucion), 1);
+          const contenedor = document.getElementById('distribucionAnios');
+          contenedor.innerHTML = '';
+
+          if (!Object.keys(distribucion).length) {
+            contenedor.innerHTML = '<p class="text-sm text-gray-400">No hay cursos registrados aún.</p>';
+            return;
+          }
+
+          const orden = ["1°","2°","3°","4°","5°","6°","7°"];
+          const wrapper = document.createElement('div');
+          wrapper.className = 'flex flex-wrap gap-3 w-full';
+
+          orden.forEach(anio => {
+            const cant = distribucion[anio] || 0;
+            const p = PALETA_ANIO[anio] || { bg:'bg-slate-50', border:'border-slate-200', text:'text-slate-600', bar:'bg-slate-300' };
+            const pct = Math.round((cant / max) * 100);
+            const item = document.createElement('div');
+            item.className = `flex-1 min-w-0 rounded-xl border-2 ${p.border} ${p.bg} px-4 py-3`;
+            item.innerHTML = `
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold ${p.text} uppercase tracking-wide">${anio} Año</span>
+                <span class="text-sm font-bold ${p.text}">${cant}</span>
+              </div>
+              <div class="w-full bg-white rounded-full h-1.5 overflow-hidden">
+                <div class="${p.bar} h-1.5 rounded-full transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+              <p class="text-xs text-gray-400 mt-1">${cant === 1 ? '1 curso' : `${cant} cursos`}</p>`;
+            wrapper.appendChild(item);
+          });
+
+          contenedor.appendChild(wrapper);
+
+        } catch(e) {
+          console.error('Error cargando stats de cursos:', e);
+          document.getElementById('statTotalCursos').textContent      = '—';
+          document.getElementById('statAlumnosAsignados').textContent = '—';
+          document.getElementById('statPromedioCurso').textContent    = '—';
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        cargarStatsCursos();
+        parent.postMessage({ tipo:'ajustarAltura', altura: document.documentElement.scrollHeight }, '*');
+      });
+      window.addEventListener('load', () => {
+        parent.postMessage({ tipo:'ajustarAltura', altura: document.documentElement.scrollHeight }, '*');
+      });
+    </script>
+
+    <script>
+        fetch('/assets/icons/iconos.svg')
+            .then(res => res.text())
+            .then(data => { document.getElementById('svg-sprite').innerHTML = data; });
+    </script>
+</body>
+</html>

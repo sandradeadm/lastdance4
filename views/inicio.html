@@ -1,0 +1,116 @@
+<link rel="stylesheet" href="/assets/css/base.css">
+<link href="assets/css/output.css" rel="stylesheet">
+<link href="/css/output.css" rel="stylesheet">
+
+</head>
+<body>
+
+    <!-- Sprite oculto -->
+    <div id="svg-sprite" style="display:none"></div>
+
+    <div class="min-h-screen bg-gray-50">
+        <div class="space-y-6">
+
+            <!-- Header igual al de los otros apartados -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Inicio</h1>
+                <p class="text-gray-600">Bienvenido al Sistema de Administración de Alumnos de la E.E.S.T N°4.</p>
+            </div>
+
+            <!-- Tarjetas de estadísticas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm p-6 flex flex-col items-center text-center">
+                    <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Total Alumnos</p>
+                    <p id="total-alumnos" class="text-4xl font-bold text-blue-600">
+                        <span class="inline-block w-12 h-9 bg-gray-200 rounded animate-pulse"></span>
+                    </p>
+                    <p class="text-xs text-gray-400 mt-1">registrados en el sistema</p>
+                </div>
+
+                <div class="rounded-lg border bg-card text-card-foreground shadow-sm p-6 flex flex-col items-center text-center">
+                    <div class="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <p class="text-sm font-medium text-gray-500 mb-1">Cursos Activos</p>
+                    <p id="cursos-activos" class="text-4xl font-bold text-green-600">
+                        <span class="inline-block w-12 h-9 bg-gray-200 rounded animate-pulse"></span>
+                    </p>
+                    <p class="text-xs text-gray-400 mt-1">cursos en el ciclo lectivo</p>
+                </div>
+
+            </div>
+
+            <!-- Accesos Rápidos -->
+            <div class="rounded-lg border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6 pb-4">
+                    <h3 class="text-xl font-semibold leading-none tracking-tight text-gray-900">Accesos Rápidos</h3>
+                </div>
+                <div class="p-6 pt-0">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <!-- Inscribir Alumno -->
+                        <button
+                            onclick="parent.cargarVista('ofiAlumnos.html')"
+                            class="rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow cursor-pointer w-full p-8 text-center group">
+                            <svg class="superDuperIcono text-gray-600 mx-auto group-hover:scale-110 transition-transform mb-2">
+                                <use xlink:href="#user-plus-outline"></use>
+                            </svg>
+                            <h3 class="font-semibold text-gray-900 mb-1 text-lg">Inscribir Alumno</h3>
+                            <p class="text-sm text-gray-600">Registrar nuevo estudiante</p>
+                        </button>
+
+                        <!-- Crear Curso -->
+                        <button
+                            onclick="parent.cargarVista('cursos/cursos_general.html')"
+                            class="rounded-lg border bg-card text-card-foreground shadow-sm hover:shadow-md transition-shadow cursor-pointer w-full p-8 text-center group">
+                            <svg class="superDuperIcono text-gray-600 mx-auto group-hover:scale-110 transition-transform mb-2">
+                                <use xlink:href="#book-open-outline"></use>
+                            </svg>
+                            <h3 class="font-semibold text-gray-900 mb-1 text-lg">Crear Curso</h3>
+                            <p class="text-sm text-gray-600">Nuevo curso académico</p>
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="/services/api.js"></script>
+    <script>
+        // Cargar iconos
+        fetch('/assets/icons/iconos.svg')
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById('svg-sprite').innerHTML = data;
+            });
+
+        async function cargarDatosInicio() {
+            try {
+                const response = await fetchWithAuth('frontend/inicio');
+                if (!response.ok) throw new Error('Error al cargar datos de inicio');
+                const data = await response.json();
+                document.getElementById('total-alumnos').textContent = data.totalAlumnos;
+                document.getElementById('cursos-activos').textContent = data.totalCursos;
+            } catch (error) {
+                console.error(error);
+                document.getElementById('total-alumnos').textContent = '—';
+                document.getElementById('cursos-activos').textContent = '—';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', cargarDatosInicio);
+    </script>
+    <script src="/assets/js/js/pageAccess.js"></script>
+
+</body>
+</html>

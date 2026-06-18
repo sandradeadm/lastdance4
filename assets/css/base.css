@@ -1,0 +1,33 @@
+/* ===== Contenido principal (iframe) ===== */
+
+.frame {
+  width: 100%;
+  border: none;
+  display: block;
+  min-height: 100vh;
+  transition: none;
+}
+
+.icono{
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.superIcono{
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+}
+
+.miniIcono{
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.superDuperIcono{
+  width: 50px;
+  height: 50px;
+  fill: currentColor;
+}
